@@ -16,7 +16,8 @@ release the package was last updated to. Only when there is a new one, [`ci/upda
    and the shape engines' signatures;
 5. **install and smoke test** ([`ci/smoke-test.sh`](ci/smoke-test.sh), no GPU needed): `pacman -U` (pulls in
    nvidia-utils), then `strata --version` must name the new release, the launcher must link every engine of
-   `_engines` into a fresh user folder and `strata components engines` must list each one as in use,
+   `_engines` into a fresh user folder and `strata components engines --backend cuda` must list each one as fitting and
+   in use (the runner has no GPU: without `--backend` Strata picks no engine),
    `strata doctor` must be ok, and `ldd` must resolve every library of every engine binary;
 6. only if all of that passed: commits `PKGBUILD` + `.SRCINFO` ("Bump to X", or "Update engines (X-N)" when only the engines changed) and pushes
    to the AUR over SSH, checking the host key in [`ci/aur_known_hosts`](ci/aur_known_hosts);

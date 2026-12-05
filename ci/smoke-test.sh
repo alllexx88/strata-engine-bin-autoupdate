@@ -16,16 +16,27 @@ v=$(strata --version) || fail "strata --version exited $?"
 echo "$v"
 [[ $v == "strata $pkgver "* ]] || fail "expected version $pkgver"
 
-echo "== strata components engines"
-out=$(strata components engines) || fail "strata components engines exited $?"
-echo "$out"
+echo "== strata components engines --backend cuda"
+# --backend cuda: a CI runner has no GPU, and without one Strata picks no engine as "in use"
+json=$(strata components engines --json --backend cuda) || fail "strata components engines exited $?"
+python3 -I -c '
+import json, sys
+for f in json.loads(sys.argv[1])["families"]:
+    for e in f["engines"]:
+        print("  %-16s %-9s fits=%s in_use=%s %s" % (f["family"], e["version"], e["fits"], e["active"], e.get("why_not") or ""))
+' "$json"
 for e in "${engines[@]}"; do
   IFS=: read -r s ver _ <<< "$e"
-  if [[ $s == engine ]]; then rel=engine; else rel=shapes/$s/engine; fi
+  if [[ $s == engine ]]; then rel=engine fam=qwen; else rel=shapes/$s/engine fam=shape:$s; fi
   d=$rel/$ver-linux-x86_64-cuda-cuda13
   [[ -d $lib/components/$d ]] || fail "$lib/components/$d is missing"
   [[ $(readlink "$comp/$d") == "$lib/components/$d" ]] || fail "the launcher did not link $comp/$d"
-  grep -Eq "^  $ver +.*in use" <<< "$out" || fail "engine $s $ver is not listed as in use"
+  python3 -I -c '
+import json, sys
+fams = {f["family"]: f["engines"] for f in json.loads(sys.argv[1])["families"]}
+ok = any(e["folder"] == sys.argv[3] and e["fits"] and e["active"] for e in fams.get(sys.argv[2], []))
+sys.exit(0 if ok else 1)
+' "$json" "$fam" "${d##*/}" || fail "engine $s $ver ($fam) is not listed as fitting and in use for CUDA"
 done
 
 echo "== strata doctor"
