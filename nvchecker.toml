@@ -1,0 +1,12 @@
+# The Strata release the AUR package should be at. oldver.json is the release the AUR package was last updated to
+# (written by nvtake after a successful push, committed by the workflow); newver.json is this run's check (not
+# committed). GITHUB_TOKEN in the environment is used for the GitHub API.
+[__config__]
+oldver = "oldver.json"
+newver = "newver.json"
+
+[strata-engine-bin]
+source = "github"
+github = "Niko1221/Strata"
+use_latest_release = true   # what update-from-feed.py takes too: no pre-releases
+prefix = "v"
