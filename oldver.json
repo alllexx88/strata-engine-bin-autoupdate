@@ -2,10 +2,10 @@
   "version": 2,
   "data": {
     "strata-engine-bin": {
-      "version": "0.2.33",
-      "gitref": "refs/tags/v0.2.33",
-      "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.33",
-      "creation_time": "2026-12-16T14:00:51Z"
+      "version": "0.2.34",
+      "gitref": "refs/tags/v0.2.34",
+      "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.34",
+      "creation_time": "2026-12-18T07:00:04Z"
     }
   }
 }
